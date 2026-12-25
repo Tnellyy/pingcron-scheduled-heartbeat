@@ -1,0 +1,53 @@
+name: PingCron Scheduled Heartbeat
+description: Report a successful first scheduled run to PingCron. Skip manual runs and reruns.
+branding:
+  icon: activity
+  color: green
+
+inputs:
+  success-url:
+    description: Private PingCron monitor success URL from a GitHub Actions secret.
+    required: true
+outputs:
+  result:
+    description: accepted for a 2xx response, skipped for an ineligible run, invalid for a bad URL, or unconfirmed for a delivery error.
+    value: ${{ steps.report.outputs.result }}
+
+runs:
+  using: composite
+  steps:
+    - id: report
+      name: Report the original scheduled success
+      shell: bash
+      env:
+        EVENT_NAME: ${{ github.event_name }}
+        ATTEMPT: ${{ github.run_attempt }}
+        JOB_STATUS: ${{ job.status }}
+        PINGCRON_URL: ${{ inputs.success-url }}
+      run: |
+        set +x
+        set -euo pipefail
+        if [[ "$EVENT_NAME" != schedule || "$ATTEMPT" != 1 || "$JOB_STATUS" != success ]]; then
+          echo 'result=skipped' >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        # Allow one success path only. Never interpolate a secret into shell source.
+        if [[ ! "$PINGCRON_URL" =~ ^https://((api|www)\.)?pingcron\.io/ping/[A-Za-z0-9_-]+$ || "$PINGCRON_URL" =~ /(fail|start)$ ]]; then
+          echo 'result=invalid' >> "$GITHUB_OUTPUT"
+          echo '::error::Set the private PingCron HTTPS success URL in the Actions secret.'
+          exit 1
+        fi
+
+        # Keep the URL out of curl arguments. Do not follow redirects or print server output.
+        if ! status=$(printf 'url = "%s"\n' "$PINGCRON_URL" |
+          curl --disable --silent --fail --globoff --proto '=https' \
+            --request POST --connect-timeout 5 --max-time 10 \
+            --retry 2 --retry-max-time 20 --output /dev/null \
+            --write-out '%{http_code}' --config - 2>/dev/null) ||
+          [[ "$status" != 2[0-9][0-9] ]]; then
+          echo 'result=unconfirmed' >> "$GITHUB_OUTPUT"
+          echo '::error::Heartbeat delivery is unconfirmed. Check PingCron receipts before repeating any work.'
+          exit 1
+        fi
+        echo 'result=accepted' >> "$GITHUB_OUTPUT"
