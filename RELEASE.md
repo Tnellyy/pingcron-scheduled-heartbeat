@@ -2,7 +2,7 @@
 
 ## Offline
 
-Install the single test dependency with `npm ci --ignore-scripts --no-audit --no-fund` in this directory. Run `npm test` with Node.js 20+ and Bash, using Git Bash on Windows. The tests parse the metadata and README workflow, then run the embedded shell with a local curl substitute. They require no monitor or network after installation. The parent repository’s pull request workflow also invokes the actual composite with an invalid dummy value and requires `result=skipped` on the non-scheduled event.
+Install the single test dependency with `npm ci --ignore-scripts --no-audit --no-fund` in this directory. Run `npm test` with Node.js 20+ and Bash, using Git Bash on Windows. The tests parse the metadata and README workflow, then run the embedded shell with a local curl substitute. They require no monitor or network after installation. Verify that the pinned example and the release have identical runtime files with `git diff --exit-code 59025da0c1350930bf11e512e6a5e7bd19001732 HEAD -- action.yml`. Update the pin, tests and this check when changing the runtime.
 
 ## Isolated GitHub verification
 
@@ -16,6 +16,6 @@ Use a disposable repository, trusted runner, scratch monitor and private alert d
 
 ## Marketplace preparation
 
-- Obtain owner approval for publication and licensing. Copy the tracked contents of this directory alone to a dedicated public repository with one root `action.yml`. Exclude dependencies, local logs, test records and the parent app.
+- Obtain owner approval for publication and licensing. Keep this repository dedicated to the Action with one root `action.yml`. Exclude dependencies, local logs, test records and the parent app. Review history and remove temporary workflows and test secrets before making it public.
 - Verify metadata and name uniqueness, choose the Monitoring and Continuous integration categories and obtain owner acceptance of any required GitHub Marketplace agreement. Review [GitHub’s publishing requirements](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace).
 - Retest against the exact candidate commit. Record the repository and full SHA in the usage example for remote installation. Keep the local copy option. Publish the approved tagged release through the Marketplace dialog and verify the listing and install link. Do not claim a listing or working delivery while evidence is missing.
