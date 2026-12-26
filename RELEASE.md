@@ -2,7 +2,7 @@
 
 ## Offline
 
-Install the single test dependency with `npm ci --ignore-scripts --no-audit --no-fund` in this directory. Run `npm test` with Node.js 20+ and Bash, using Git Bash on Windows. The tests parse the metadata and README workflow, then run the embedded shell with a local curl substitute. They require no monitor or network after installation. Verify that the pinned example and the release have identical runtime files with `git diff --exit-code 59025da0c1350930bf11e512e6a5e7bd19001732 HEAD -- action.yml`. Update the pin, tests and this check when changing the runtime.
+Install the single test dependency with `npm ci --ignore-scripts --no-audit --no-fund` in this directory. Run `npm test` with Node.js 20+ and Bash, using Git Bash on Windows. The tests parse the metadata and README workflow, then run the embedded shell with a local curl substitute. They require no monitor or network after installation. Verify that the pinned example and the release have identical runtime files with `git diff --exit-code 5091d457563161b61a87496b2978e172ea9a29f1 HEAD -- action.yml`. Update the pin, tests and this check when changing the runtime.
 
 ## Isolated GitHub verification
 

@@ -33,7 +33,7 @@ jobs:
       - name: Report scheduled success
         id: heartbeat
         if: success() && steps.workload.outcome == 'success' && github.event_name == 'schedule' && github.run_attempt == '1'
-        uses: Tnellyy/pingcron-scheduled-heartbeat@59025da0c1350930bf11e512e6a5e7bd19001732
+        uses: Tnellyy/pingcron-scheduled-heartbeat@5091d457563161b61a87496b2978e172ea9a29f1
         with:
           success-url: ${{ secrets.PINGCRON_URL }}
 ```
@@ -64,3 +64,7 @@ The required input `success-url` accepts the success endpoint only. The Action s
 Only the POST can retry, up to twice for transient failures. Each attempt uses a five-second connection timeout and a ten-second request timeout. The retry budget is 20 seconds and an in-progress attempt may outlast it. A lost response can lead to duplicate receipts. Redirects are rejected. A missing signal can reflect the scheduler, the workload or delivery.
 
 See [verification and release checks](RELEASE.md) before publishing. [GitHub scheduling](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) and [attempt and job status contexts](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts) explain the guards.
+
+## License
+
+The GitHub Action is available under the [MIT License](LICENSE).
